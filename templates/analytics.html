@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Individual URL Analytics</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f4fa;
+            color: #172b4d;
+        }
+
+        nav {
+            background: linear-gradient(90deg, #10243e, #0861c5);
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            color: white;
+        }
+
+        nav h1 { margin: 0; }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px #d5dfed;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .detail-item {
+            background: #f4f7fc;
+            padding: 18px;
+            border-radius: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-item h3 {
+            margin-top: 0;
+            color: #607086;
+            font-size: 15px;
+        }
+
+        .detail-item p {
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .total-clicks {
+            font-size: 38px !important;
+            color: #0861c5;
+        }
+
+        .short-link {
+            color: #0861c5;
+            overflow-wrap: anywhere;
+        }
+
+        .qr-section { text-align: center; }
+
+        .qr-section img {
+            width: 220px;
+            max-width: 100%;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e4e9f0;
+        }
+
+        th {
+            background: #eaf2ff;
+            color: #164b91;
+        }
+
+        .table-wrapper { overflow-x: auto; }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #607086;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #0861c5;
+            color: white;
+            padding: 13px 22px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #607086;
+        }
+
+        @media(max-width: 650px) {
+            .details { grid-template-columns: 1fr; }
+            .container { padding: 12px; }
+            .chart-container { height: 280px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h1>🔗 URL Shortener</h1>
+    <a href="/dashboard">📊 Dashboard</a>
+</nav>
+
+<div class="container">
+
+    <div class="box">
+        <h2>📈 Individual URL Analytics</h2>
+        <p>Detailed performance report for this shortened URL.</p>
+
+        <div class="details">
+
+            <div class="detail-item">
+                <h3>Short Code</h3>
+                <p>{{ url.short_code }}</p>
+            </div>
+
+            <div class="detail-item">
+                <h3>Total Clicks</h3>
+                <p class="total-clicks">{{ url.clicks }}</p>
+            </div>
+
+            <div class="detail-item">
+                <h3>Short URL</h3>
+                <p>
+                    <a class="short-link"
+                       href="{{ request.host_url }}{{ url.short_code }}"
+                       target="_blank">
+                        {{ request.host_url }}{{ url.short_code }}
+                    </a>
+                </p>
+            </div>
+
+            <div class="detail-item">
+                <h3>Original URL</h3>
+                <p>
+                    <a class="short-link"
+                       href="{{ url.original_url }}"
+                       target="_blank">
+                        {{ url.original_url }}
+                    </a>
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="box qr-section">
+        <h2>📱 QR Code</h2>
+        <p>Scan this QR code to open your short URL.</p>
+
+        <img
+            src="{{ url_for('static', filename='qrcodes/' ~ url.short_code ~ '.png') }}"
+            alt="Short URL QR Code"
+            onerror="this.style.display='none'; document.getElementById('qrError').style.display='block';"
+        >
+
+        <p id="qrError" style="display:none; color:red;">
+            QR Code image not found. Please check QR file generation.
+        </p>
+    </div>
+
+    <div class="box">
+        <h2>📅 Daily Click Analytics</h2>
+        <p>Daily clicks for this particular URL.</p>
+
+        {% if daily_clicks %}
+            <div class="chart-container">
+                <canvas id="individualChart"></canvas>
+            </div>
+        {% else %}
+            <div class="empty">
+                No clicks recorded yet. Open your Short URL to generate click data.
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="box">
+        <h2>🕒 Click History</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Click ID</th>
+                        <th>Click Date & Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in history %}
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.clicked_at }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2" class="empty">
+                            No clicks recorded for this URL yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a href="/dashboard" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<footer>
+    🔗 URL Shortener | Individual URL Analytics
+</footer>
+
+{% if daily_clicks %}
+<script>
+    const dailyLabels = [
+        {% for item in daily_clicks %}
+            {{ item.click_date | tojson }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const dailyData = [
+        {% for item in daily_clicks %}
+            {{ item.total | int }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const chartElement = document.getElementById("individualChart");
+
+    if (typeof Chart !== "undefined" && chartElement) {
+        new Chart(chartElement, {
+            type: "line",
+            data: {
+                labels: dailyLabels,
+                datasets: [{
+                    label: "Daily Clicks",
+                    data: dailyData,
+                    borderColor: "#0861c5",
+                    backgroundColor: "rgba(8, 97, 197, 0.15)",
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    }
+                }
+            }
+        });
+    } else {
+        console.error("Chart.js could not load.");
+    }
+</script>
+{% endif %}
+
+</body>
+</html>

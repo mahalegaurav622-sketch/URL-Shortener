@@ -1,0 +1,39 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Database files and local data
+*.db
+*.sqlite
+*.sqlite3
+
+# MongoDB Compass connection details
+compass-connections.json
+
+# Backup files
+*_backup.py
+*_backup.py.py
+
+# IDE files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Generated QR code images
+static/qrcodes/
+
+templates/test_password.py

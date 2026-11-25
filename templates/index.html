@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            padding: 35px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.2);
+        }
+
+        h1 { color: #333; }
+
+        p {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 15px;
+            background: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #667eea;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover { background: #5265cc; }
+
+        .footer {
+            margin-top: 25px;
+            font-size: 13px;
+            color: #999;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-bottom: 8px;
+            color: #444;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            background: #243b55;
+            color: white;
+            padding: 11px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            background: #667eea;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🔗 URL Shortener</h1>
+
+    <p>Convert your long URL into a short link</p>
+
+    <div class="nav-links">
+        <a href="/login">🔐 Admin Login</a>
+        <a href="/dashboard">📊 Dashboard</a>
+    </div>
+
+    <form action="/shorten" method="POST">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <input
+            type="url"
+            name="original_url"
+            placeholder="Enter your long URL here..."
+            required
+        >
+
+        <label for="expiry_days">Link Expiration</label>
+
+        <select name="expiry_days" id="expiry_days">
+            <option value="0">Never Expire</option>
+            <option value="1">1 Day</option>
+            <option value="7">7 Days</option>
+            <option value="30">30 Days</option>
+        </select>
+
+        <button type="submit">Shorten URL</button>
+
+    </form>
+
+    <div class="footer">
+        Fast • Simple • Free
+    </div>
+
+</div>
+
+</body>
+</html>

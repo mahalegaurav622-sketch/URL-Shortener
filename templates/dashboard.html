@@ -1,0 +1,683 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener - Advanced Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f4fa;
+            color: #172b4d;
+        }
+
+        nav {
+            background: linear-gradient(90deg, #10243e, #0861c5);
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            color: white;
+        }
+
+        nav h1 { margin: 0; }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h2 { font-size: 28px; }
+
+        .create-btn, .refresh-btn {
+            display: inline-block;
+            background: #0861c5;
+            color: white;
+            padding: 13px 22px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .refresh-btn { background: #159447; }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+            margin: 25px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #d5dfed;
+        }
+
+        .card h3 { color: #607086; margin-top: 0; }
+
+        .card p {
+            font-size: 38px;
+            font-weight: bold;
+            color: #0861c5;
+            margin-bottom: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .popular-card { grid-column: 1 / -1; }
+        .popular-card p { font-size: 21px; }
+
+        .chart-box, .performance-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            box-shadow: 0 5px 20px #d5dfed;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            min-height: 300px;
+            width: 100%;
+        }
+
+        .table-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #d5dfed;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e4e9f0;
+        }
+
+        th {
+            background: #eaf2ff;
+            color: #164b91;
+        }
+
+        td a {
+            color: #0861c5;
+            text-decoration: none;
+            overflow-wrap: anywhere;
+        }
+
+        .search {
+            width: 100%;
+            padding: 14px;
+            margin: 15px 0 22px;
+            border: 1px solid #ccd5e2;
+            border-radius: 9px;
+            font-size: 16px;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover { background: #a71d2a; }
+
+        .click-count {
+            font-weight: bold;
+            color: #0861c5;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #607086;
+        }
+
+        .copy-btn {
+            background: #159447;
+            color: white;
+            border: none;
+            padding: 9px 13px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .analytics-btn {
+            display: inline-block;
+            background: #6f42c1;
+            color: white !important;
+            padding: 11px 15px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .analytics-btn:hover { background: #512da8; }
+
+        .performance-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .performance-table th,
+        .performance-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e4e9f0;
+        }
+
+        .rank-badge {
+            background: #0861c5;
+            color: white;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .percentage {
+            color: #159447;
+            font-weight: bold;
+        }
+
+        .progress-bg {
+            width: 100%;
+            height: 12px;
+            background: #e4e9f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0861c5, #159447);
+            border-radius: 20px;
+        }
+
+        .expiry-status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .active-status {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .expired-status {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .never-status {
+            background: #dbeafe;
+            color: #164b91;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #607086;
+        }
+
+        @media(max-width: 600px) {
+            .cards { grid-template-columns: 1fr; }
+            .popular-card { grid-column: auto; }
+            nav h1 { font-size: 22px; }
+            nav a { margin-left: 5px; }
+            .chart-container {
+                height: 280px;
+                min-height: 250px;
+            }
+            .container { padding: 12px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h1>🔗 URL Shortener</h1>
+
+    <div>
+        <a href="/">🏠 Home</a>
+        <a href="/dashboard">📊 Dashboard</a>
+
+        <form method="POST" action="/logout" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <button type="submit" style="
+                background:#dc3545;
+                color:white;
+                border:none;
+                padding:10px 16px;
+                border-radius:7px;
+                font-weight:bold;
+                cursor:pointer;
+                margin-left:20px;
+            ">
+                🚪 Logout
+            </button>
+        </form>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="heading">
+        <div>
+            <h2>📊 Advanced Analytics Dashboard</h2>
+            <p>Manage your URLs and track their performance.</p>
+        </div>
+
+        <div>
+            <a href="/" class="create-btn">+ Create New URL</a>
+            <button class="refresh-btn" onclick="location.reload()">↻ Refresh</button>
+        </div>
+    </div>
+
+    {% set ns = namespace(top_url=none, max_clicks=-1) %}
+
+    {% for url in urls %}
+        {% if url.clicks > ns.max_clicks %}
+            {% set ns.max_clicks = url.clicks %}
+            {% set ns.top_url = url %}
+        {% endif %}
+    {% endfor %}
+
+    {% set top_urls = urls|sort(attribute='clicks', reverse=true)|list %}
+    {% set top_ten = top_urls[:10] %}
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>🔗 Total URLs Created</h3>
+            <p>{{ total_urls }}</p>
+        </div>
+
+        <div class="card">
+            <h3>👆 Total Clicks</h3>
+            <p>{{ total_clicks }}</p>
+        </div>
+
+        <div class="card">
+            <h3>⏰ Expired URLs</h3>
+            <p style="color:#dc3545;">{{ expired_urls }}</p>
+        </div>
+
+        <div class="card">
+            <h3>✅ Active / Never Expiring URLs</h3>
+            <p style="color:#159447;">{{ total_urls - expired_urls }}</p>
+        </div>
+
+        <div class="card popular-card">
+            <h3>🏆 Most Popular URL</h3>
+
+            {% if ns.top_url %}
+                <p>{{ ns.top_url.short_code }}</p>
+                <p style="font-size:17px;color:#159447;">
+                    {{ ns.top_url.clicks }} Total Clicks
+                </p>
+                <a href="{{ request.host_url }}{{ ns.top_url.short_code }}" target="_blank">
+                    Open Popular URL ↗
+                </a>
+            {% else %}
+                <p style="font-size:20px;">No URLs Available</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <div class="chart-box">
+        <h2>📅 Daily Clicks Analytics</h2>
+        <p>Track how many times your short URLs were clicked each day.</p>
+
+        <div class="chart-container">
+            <canvas id="dailyClicksChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-box">
+        <h2>🏆 Top 10 Most Clicked URLs</h2>
+        <p>Showing the 10 most popular shortened URLs.</p>
+
+        <div class="chart-container">
+            <canvas id="clickChart"></canvas>
+        </div>
+    </div>
+
+    <div class="performance-box">
+        <h2>📊 Top URL Performance</h2>
+        <p>Ranking and click percentage of your top 10 URLs.</p>
+
+        <table class="performance-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Short Code</th>
+                    <th>Total Clicks</th>
+                    <th>Percentage</th>
+                    <th>Performance</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for url in top_ten %}
+                    {% set percentage = (url.clicks / total_clicks * 100) if total_clicks > 0 else 0 %}
+                    <tr>
+                        <td><span class="rank-badge">#{{ loop.index }}</span></td>
+                        <td><strong>{{ url.short_code }}</strong></td>
+                        <td class="click-count">{{ url.clicks }}</td>
+                        <td class="percentage">{{ "%.1f"|format(percentage) }}%</td>
+                        <td>
+                            <div class="progress-bg">
+                                <div class="progress-fill" style="width: {{ percentage }}%;"></div>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="empty">No URL performance data available.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-box">
+        <h2>🔗 All Short URLs</h2>
+
+        <input
+            type="text"
+            id="searchInput"
+            class="search"
+            placeholder="🔍 Search URLs..."
+            onkeyup="searchURLs()"
+        >
+
+        <table id="urlTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Short URL</th>
+                    <th>Analytics</th>
+                    <th>Original URL</th>
+                    <th>Total Clicks</th>
+                    <th>Expiry Date</th>
+                    <th>Expiry Status</th>
+                    <th>Copy</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for url in urls %}
+                    <tr>
+                        <td>{{ url.id }}</td>
+
+                        <td>
+                            <a href="{{ request.host_url }}{{ url.short_code }}" target="_blank">
+                                {{ request.host_url }}{{ url.short_code }}
+                            </a>
+                        </td>
+
+                        <td>
+                            <a class="analytics-btn"
+                               href="{{ url_for('analytics', short_code=url.short_code) }}">
+                                📈 View Analytics
+                            </a>
+                        </td>
+
+                        <td>
+                            <a href="{{ url.original_url }}" target="_blank">
+                                {{ url.original_url }}
+                            </a>
+                        </td>
+
+                        <td class="click-count">{{ url.clicks }} 👆</td>
+
+                        <td>
+                            {% if url.expiry_date %}
+                                {{ url.expiry_date.strftime("%d-%m-%Y %I:%M %p") }} UTC
+                            {% else %}
+                                Never
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if url.expiry_status == "Expired" %}
+                                <span class="expiry-status expired-status">⛔ Expired</span>
+                            {% elif url.expiry_status == "Never Expires" %}
+                                <span class="expiry-status never-status">♾ Never Expires</span>
+                            {% else %}
+                                <span class="expiry-status active-status">✅ Active</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <button
+                                type="button"
+                                class="copy-btn"
+                                onclick="copyShortUrl('{{ request.host_url }}{{ url.short_code }}', this)">
+                                📋 Copy
+                            </button>
+                        </td>
+
+                        <td>
+                            <form action="{{ url_for('delete_url', url_id=url.id) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Are you sure you want to delete this URL?');">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit" class="delete-btn">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="9" class="empty">No URLs created yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<footer>
+    🔗 URL Shortener | Advanced Analytics Dashboard
+</footer>
+
+<script>
+async function copyShortUrl(shortUrl, button) {
+    try {
+        await navigator.clipboard.writeText(shortUrl);
+        const oldText = button.innerText;
+        button.innerText = "✅ Copied!";
+        setTimeout(() => button.innerText = oldText, 2000);
+    } catch (error) {
+        const textArea = document.createElement("textarea");
+        textArea.value = shortUrl;
+        textArea.style.position = "fixed";
+        textArea.style.opacity = "0";
+        document.body.appendChild(textArea);
+        textArea.select();
+
+        try {
+            document.execCommand("copy");
+            button.innerText = "✅ Copied!";
+            setTimeout(() => button.innerText = "📋 Copy", 2000);
+        } catch (fallbackError) {
+            alert("Copy nahi hua. URL manually copy karein: " + shortUrl);
+        }
+
+        document.body.removeChild(textArea);
+    }
+}
+
+function searchURLs() {
+    let input = document.getElementById("searchInput");
+    let filter = input.value.toLowerCase();
+    let table = document.getElementById("urlTable");
+    let rows = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < rows.length; i++) {
+        let text = rows[i].innerText.toLowerCase();
+        rows[i].style.display = text.includes(filter) ? "" : "none";
+    }
+}
+
+/* DAILY CLICKS LINE GRAPH */
+
+const dailyLabels = [
+    {% for item in daily_clicks %}
+        {{ item.click_date | tojson }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const dailyClickData = [
+    {% for item in daily_clicks %}
+        {{ item.total | int }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const dailyCanvas = document.getElementById("dailyClicksChart");
+
+if (typeof Chart !== "undefined" && dailyCanvas) {
+
+    new Chart(dailyCanvas, {
+        type: "line",
+        data: {
+            labels: dailyLabels,
+            datasets: [{
+                label: "Daily Clicks",
+                data: dailyClickData,
+                borderColor: "#0861c5",
+                backgroundColor: "rgba(8, 97, 197, 0.20)",
+                borderWidth: 4,
+                fill: true,
+                tension: 0.3,
+                pointRadius: 9,
+                pointHoverRadius: 12,
+                pointBackgroundColor: "#159447",
+                pointBorderColor: "#ffffff",
+                pointBorderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0, stepSize: 1 }
+                }
+            }
+        }
+    });
+
+} else {
+    console.error("Daily Clicks Chart could not load.");
+}
+
+/* TOP 10 URL BAR GRAPH */
+
+const labels = [
+    {% for url in top_ten %}
+        {{ url.short_code | tojson }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const clickData = [
+    {% for url in top_ten %}
+        {{ url.clicks | int }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const ctx = document.getElementById("clickChart");
+
+if (typeof Chart !== "undefined" && ctx) {
+
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Total Clicks",
+                data: clickData,
+                backgroundColor: "#0861c5",
+                borderColor: "#0649a0",
+                borderWidth: 1,
+                borderRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0, stepSize: 1 }
+                }
+            }
+        }
+    });
+
+} else {
+    console.error("Chart.js is not loaded or chart element is missing.");
+}
+</script>
+
+</body>
+</html>

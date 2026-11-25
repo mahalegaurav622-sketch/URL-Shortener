@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Short URL Result</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e8f1ff, #dceaff);
+            color: #172b4d;
+        }
+
+        nav {
+            background: linear-gradient(90deg, #10243e, #194d91);
+            color: white;
+            padding: 25px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        nav h1 { margin: 0; font-size: 30px; }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 45px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px #b8cce8;
+            text-align: center;
+        }
+
+        .check {
+            width: 100px;
+            height: 100px;
+            margin: auto;
+            background: #20bf55;
+            color: white;
+            border-radius: 50%;
+            font-size: 65px;
+            line-height: 100px;
+        }
+
+        h2 { font-size: 35px; margin-bottom: 12px; }
+
+        .subtitle { color: #526174; font-size: 19px; }
+
+        .short-box {
+            margin-top: 30px;
+            padding: 18px;
+            background: #e7f0ff;
+            border: 2px solid #b9d3ff;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .short-link {
+            color: #0759d6;
+            font-size: 25px;
+            font-weight: bold;
+            text-decoration: none;
+            overflow-wrap: anywhere;
+        }
+
+        button {
+            border: 2px solid #0861ed;
+            background: white;
+            color: #0861ed;
+            padding: 15px 22px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background: #0861ed; color: white; }
+
+        .open-btn {
+            display: inline-block;
+            margin: 20px auto;
+            padding: 18px 55px;
+            background: #159447;
+            color: white;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .open-btn:hover { background: #087334; }
+
+        .expiry-box {
+            margin: 20px auto;
+            padding: 18px;
+            background: #fff4df;
+            border: 2px solid #ffd58a;
+            border-radius: 12px;
+            color: #805000;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        hr {
+            border: 0;
+            border-top: 2px solid #e1e6ee;
+            margin: 25px 0;
+        }
+
+        .original {
+            text-align: left;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .original-url {
+            margin-top: 12px;
+            padding: 18px;
+            background: #edf0f5;
+            border-radius: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .original-url a {
+            color: #0759d6;
+            text-decoration: none;
+        }
+
+        .qr-section {
+            margin: 30px auto;
+            padding: 25px;
+            background: #f3f7ff;
+            border: 2px solid #d4e2fa;
+            border-radius: 18px;
+            max-width: 450px;
+        }
+
+        .qr-section h3 { font-size: 25px; margin-top: 0; }
+
+        .qr-image {
+            width: 230px;
+            height: 230px;
+            object-fit: contain;
+            padding: 10px;
+            background: white;
+            border: 2px solid #dce5f2;
+            border-radius: 12px;
+        }
+
+        .download-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 15px 25px;
+            background: #0861ed;
+            color: white;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 17px;
+        }
+
+        .download-btn:hover { background: #0649b5; }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 15px 30px;
+            border: 2px solid #0861ed;
+            color: #0861ed;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 19px;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                margin: 20px 12px;
+                padding: 22px 15px;
+            }
+
+            h2 { font-size: 25px; }
+            .short-link { font-size: 18px; }
+            nav h1 { font-size: 23px; }
+
+            .qr-image {
+                width: 200px;
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h1>🔗 URL Shortener</h1>
+
+    <div>
+        <a href="/">🏠 Home</a>
+        <a href="/dashboard">📊 Dashboard</a>
+        <a href="#">ℹ About</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="check">✓</div>
+
+    <h2>🎉 Your Short URL is Ready!</h2>
+
+    <p class="subtitle">
+        Your long URL has been shortened successfully.
+    </p>
+
+    <div class="short-box">
+
+        <a class="short-link" id="shortURL" href="{{ short_url }}">
+            🔗 {{ short_url }}
+        </a>
+
+        <button onclick="copyURL()">
+            📋 Copy Short URL
+        </button>
+
+    </div>
+
+    <!-- URL Expiry Information -->
+
+    <div class="expiry-box">
+        ⏳ Link Expiry: {{ expiry_text }}
+    </div>
+
+    <a class="open-btn" href="{{ short_url }}" target="_blank">
+        🚀 Open Short URL ↗
+    </a>
+
+    <hr>
+
+    <div class="qr-section">
+
+        <h3>📱 Your QR Code</h3>
+
+        <p>Scan this QR Code to open your short URL.</p>
+
+        <img
+            src="{{ url_for('static', filename='qrcodes/' + qr_path.split('/')[-1]) }}"
+            alt="Short URL QR Code"
+            class="qr-image"
+        >
+
+        <br>
+
+        <a
+            class="download-btn"
+            href="{{ url_for('static', filename='qrcodes/' + qr_path.split('/')[-1]) }}"
+            download="QR_Code.png"
+        >
+            ⬇ Download QR Code
+        </a>
+
+    </div>
+
+    <hr>
+
+    <div class="original">
+        🔗 Original URL:
+
+        <div class="original-url">
+            <a href="{{ original_url }}" target="_blank">
+                {{ original_url }}
+            </a>
+        </div>
+    </div>
+
+    <a href="/" class="back-btn">
+        ← Create Another Short URL
+    </a>
+
+</div>
+
+<script>
+    function copyURL() {
+        const url = document.getElementById("shortURL").href;
+
+        navigator.clipboard.writeText(url)
+            .then(() => {
+                alert("Short URL copied successfully!");
+            })
+            .catch(() => {
+                alert("Copy failed. Please copy the URL manually.");
+            });
+    }
+</script>
+
+</body>
+</html>

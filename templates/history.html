@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Click History - URL Shortener</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f4fa;
+            color: #172b4d;
+        }
+
+        nav {
+            background: linear-gradient(90deg, #10243e, #0861c5);
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            color: white;
+            gap: 15px;
+        }
+
+        nav h1 {
+            margin: 0;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #d5dfed;
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        .total {
+            font-size: 35px;
+            font-weight: bold;
+            color: #0861c5;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .filters input {
+            flex: 1;
+            min-width: 200px;
+            padding: 14px;
+            border: 1px solid #ccd5e2;
+            border-radius: 9px;
+            font-size: 15px;
+        }
+
+        .clear-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .export-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .export-btn {
+            display: inline-block;
+            padding: 13px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .csv-btn {
+            background: #198754;
+        }
+
+        .excel-btn {
+            background: #0861c5;
+        }
+
+        .export-btn:hover {
+            opacity: 0.85;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #e4e9f0;
+        }
+
+        th {
+            background: #eaf2ff;
+            color: #164b91;
+        }
+
+        .empty {
+            text-align: center;
+            color: #607086;
+            padding: 30px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #0861c5;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #607086;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                padding: 12px;
+            }
+
+            nav h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h1>🔗 URL Shortener</h1>
+
+    <div>
+        <a href="/">🏠 Home</a>
+        <a href="/dashboard">📊 Dashboard</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <h2>📈 Click History</h2>
+    <p>Track and filter every click on your shortened URLs.</p>
+
+    <div class="card">
+        <h3>👆 Total Recorded Clicks</h3>
+        <div class="total">{{ total_history }}</div>
+    </div>
+
+    <div class="card">
+
+        <h2>📋 All Click Records</h2>
+
+        <!-- Export Buttons -->
+
+        <div class="export-buttons">
+
+            <a href="/export-history" class="export-btn csv-btn">
+                📥 Download CSV
+            </a>
+
+            <a href="/export-excel" class="export-btn excel-btn">
+                📊 Download Excel
+            </a>
+
+        </div>
+
+        <!-- Search and Date Filter -->
+
+        <div class="filters">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="🔍 Search Short Code..."
+                onkeyup="filterHistory()"
+            >
+
+            <input
+                type="date"
+                id="dateFilter"
+                onchange="filterHistory()"
+            >
+
+            <button
+                class="clear-btn"
+                onclick="clearFilters()"
+            >
+                Clear Filters
+            </button>
+
+        </div>
+
+        <p id="resultCount">
+            Showing {{ total_history }} records
+        </p>
+
+        <table id="historyTable">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Short Code</th>
+                    <th>Click Date</th>
+                    <th>Click Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in history %}
+
+                <tr>
+                    <td>{{ item.id }}</td>
+
+                    <td>
+                        <strong>{{ item.short_code }}</strong>
+                    </td>
+
+                    <td>
+                        {{ item.clicked_at.split(' ')[0] }}
+                    </td>
+
+                    <td>
+                        {{ item.clicked_at.split(' ')[1] }}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4" class="empty">
+                        No click history available yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <br>
+
+    <a href="/dashboard" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<footer>
+    🔗 URL Shortener | Click History
+</footer>
+
+<script>
+
+    // Search by Short Code and Filter by Date
+
+    function filterHistory() {
+
+        const searchValue =
+            document.getElementById("searchInput").value.toLowerCase();
+
+        const dateValue =
+            document.getElementById("dateFilter").value;
+
+        const table =
+            document.getElementById("historyTable");
+
+        const rows =
+            table.getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+
+        let visibleCount = 0;
+
+        for (let i = 0; i < rows.length; i++) {
+
+            const cells = rows[i].getElementsByTagName("td");
+
+            if (cells.length < 4) {
+                continue;
+            }
+
+            const shortCode =
+                cells[1].innerText.toLowerCase();
+
+            const clickDate =
+                cells[2].innerText.trim();
+
+            const matchesSearch =
+                shortCode.includes(searchValue);
+
+            const matchesDate =
+                dateValue === "" || clickDate === dateValue;
+
+            if (matchesSearch && matchesDate) {
+
+                rows[i].style.display = "";
+                visibleCount++;
+
+            } else {
+
+                rows[i].style.display = "none";
+
+            }
+        }
+
+        document.getElementById("resultCount").innerText =
+            "Showing " + visibleCount + " records";
+    }
+
+    // Clear All Filters
+
+    function clearFilters() {
+
+        document.getElementById("searchInput").value = "";
+        document.getElementById("dateFilter").value = "";
+
+        filterHistory();
+    }
+
+</script>
+
+</body>
+</html>
